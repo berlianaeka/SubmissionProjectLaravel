@@ -14,24 +14,29 @@ class JurusanController extends Controller
         return view('jurusan.index', compact('jurusans'));
     }
 
-    public function create()
+    public function edit($id)
     {
-        return view('jurusan.create');
+        $jurusan = Jurusan::findOrFail($id);
+
+        return view('jurusan.edit', compact('jurusan'));
     }
 
-    public function store(Request $request)
+    public function update(Request $request, $id)
     {
-        $request->validate([
-            'kode' => 'required|string|max:20|unique:jurusans,kode',
+        $jurusan = Jurusan::findOrFail($id);
+
+        $validated = $request->validate([
+            'kode' => 'required|string|max:20|unique:jurusans,kode,' . $id,
             'nama' => 'required|string|max:100',
+            'akreditasi' => 'required|in:Unggul,Akreditasi',
+            'jenjang' => 'required|in:S1,S2,S3',
+            'keterangan' => 'nullable|string',
         ]);
 
-        Jurusan::create([
-            'kode' => $request->kode,
-            'nama' => $request->nama,
-        ]);
+        $jurusan->update($validated);
 
-        return redirect()->route('jurusan.index')
-            ->with('success', 'Data jurusan berhasil ditambahkan.');
+        return redirect()
+            ->route('jurusan.index')
+            ->with('success', 'Data jurusan berhasil diubah.');
     }
 }
